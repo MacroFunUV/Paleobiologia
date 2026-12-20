@@ -51,13 +51,20 @@
     const iframe = make('iframe'); iframe.title = scope === 'general' ? 'Asistente general de Paleobiología' : 'Tutor ' + scope;
     iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-popups'); iframe.referrerPolicy = 'no-referrer';
     const url = new URL('/embed.html', endpoint); url.searchParams.set('scope', scope); url.searchParams.set('book', connection.book_fingerprint); url.searchParams.set('registry', connection.registry_fingerprint); if (scope !== 'general') url.searchParams.set('embedded', '1'); iframe.src = url.href; iframe.hidden = true;
+    const direct = new URL(url.href);
+    direct.searchParams.delete('embedded');
+    const openTutor = make('a', '', 'Abrir el tutor en otra pestaña');
+    openTutor.href = direct.href;
+    openTutor.target = '_blank';
+    openTutor.rel = 'noopener noreferrer';
+    status.append(' ', openTutor);
     const listener = event => {
       if (event.origin !== endpoint.origin || event.source !== iframe.contentWindow || event.data?.type !== 'paleo-ready') return;
       clearTimeout(timer);
       if (event.data.book_fingerprint !== connection.book_fingerprint || event.data.registry_fingerprint !== connection.registry_fingerprint) { status.textContent = 'El equipo de oficina necesita actualizar la biblioteca de esta edición antes de activar este tutor.'; window.removeEventListener('message', listener); return; }
       status.hidden = true; iframe.hidden = false; window.removeEventListener('message', listener);
     };
-    const timer = setTimeout(() => { status.textContent = 'El asistente no está disponible o necesita actualizarse. Puedes continuar leyendo y consultar las fuentes del tutor.'; window.removeEventListener('message', listener); }, 20000);
+    const timer = setTimeout(() => { status.textContent = 'El tutor no se ha cargado dentro del libro. '; status.append(openTutor); window.removeEventListener('message', listener); }, 20000);
     window.addEventListener('message', listener); holder.append(iframe); return holder;
   }
   for (const tutor of registry.tutors) {
