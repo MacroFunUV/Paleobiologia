@@ -76,14 +76,14 @@ async function manifestFor(entries, versionSeed='') {
   assert.equal(await (await fetchEvent(base+'es/assets/example.png')).text(),'ILLUSTRATION');
   assert.equal(await (await fetchEvent(base+'app/','GET','navigate')).text(),'CORE');
   assert.equal(await (await fetchEvent(base+'not-saved.html','GET','navigate')).text(),'OFFLINE HELP');
-  offline=false;
-  // A corrupt/interrupted update must never replace the complete previous copy.
   for (const code of ['CAS','ENG','VAL']) {
     assert.equal(await (await fetchEvent(base+'index.html?lang='+code,'GET','navigate')).text(),'READER');
   }
   assert.equal(await (await fetchEvent(base+'assets/libro-trilingue.json')).text(),'LANGUAGES');
   assert.equal(await (await fetchEvent(base+'recursos/deriva-va.html')).text(),'DERIVA');
   assert.equal(await (await fetchEvent(base+'recursos/rarefaccion-en.html')).text(),'RAREFACTION');
+  offline=false;
+  // A corrupt/interrupted update must never replace the complete previous copy.
   const next = await manifestFor({'es/introduccion.html':'NEW EDITION','es/assets/example.png':'NEW IMAGE'},'new');
   net.set(base+'es/assets/example.png','TRUNCATED');
   assert.equal((await message('DOWNLOAD_BOOK')).type,'error');
