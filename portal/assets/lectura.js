@@ -37,9 +37,9 @@ option('lectura',t('Introducción','Introduction','Introducció'));
 chapters.forEach((c,i)=>option(c.sections[0][0],(i+1)+' · '+c.title[k]));
 const pages={glosario:t('Glosario','Glossary','Glossari'),tutores:t('Tutores','Tutors','Tutors'),practicas:t('Aplicaciones y prácticas','Activities and practicals','Aplicacions i pràctiques'),descargas:t('Descargas','Downloads','Descàrregues'),referencias:t('Bibliografía','References','Bibliografia'),licencia:t('Licencia','Licence','Llicència'),contacto:t('Contacto','Contact','Contacte')};
 for(const [id,name] of Object.entries(pages))option(id,name);
-menu.onchange=()=>{location.hash=menu.value;document.getElementById(menu.value)?.scrollIntoView();menu.selectedIndex=0};
+menu.onchange=()=>{if(location.hash==='#'+menu.value)go(menu.value);else location.hash=menu.value;menu.selectedIndex=0};
 link(bar,'App','app/?lang='+codes[k]);
-const print=el(bar,'button',t('Imprimir','Print','Imprimeix'));
+const back=link(bar,t('Inicio','Home','Inici'),'#inicio');const print=el(bar,'button',t('Imprimir','Print','Imprimeix'));
 print.onclick=async()=>{const imgs=[...root.querySelectorAll('img')];imgs.forEach(x=>x.loading='eager');await Promise.allSettled(imgs.map(x=>x.decode()));window.print()};
 const main=el(root,'main');
 function section(id,heading,tag='h2'){const s=el(main,'section');s.id=id;if(heading)el(s,tag,heading);return s}
@@ -114,29 +114,72 @@ for(const [i,c] of chapters.entries()){
 const tutorList=el(section('tutores',pages.tutores),'ol');
 titles.forEach(r=>link(el(tutorList,'li'),r[k+2],'#scope-'+r[0]));
 const gl=section('glosario',pages.glosario),gt=el(el(gl,'div',null,'scroll'),'table');
+el(gl,'p',t('Consulta cómo se dice un término científico en los tres idiomas.','Look up a scientific term in any of the three languages.','Consulta com es diu un terme científic en les tres llengües.'));
+const term=el(gl,'input');term.type='search';term.placeholder=t('Buscar término','Find a term','Busca un terme');term.setAttribute('aria-label',term.placeholder);gl.append(gt.parentNode);
+term.oninput=()=>{for(const r of Array.from(gt.rows).slice(1))r.hidden=![...r.cells].some(c=>norm(c.textContent).includes(norm(term.value.trim())))};
 for(const [i,row] of [['Castellano','English','Valencià'],...glossary.sort((a,b)=>a[k].localeCompare(b[k]))].entries()){
  const tr=el(gt,'tr');row.forEach(s=>el(tr,i?'td':'th',s))}
 const lab=section('practicas',pages.practicas);
+el(lab,'h3',t('Prácticas y simulaciones','Practicals and simulations','Pràctiques i simulacions'));
 const cards=el(lab,'div',null,'choices');
 link(cards,t('Deriva genética','Genetic drift','Deriva genètica'),resource('deriva'));
 link(cards,t('Rarefacción en R','Rarefaction in R','Rarefacció en R'),resource('rarefaccion'));
-link(cards,t('Vídeos y tutoriales','Videos and tutorials','Vídeos i tutorials'),'recursos.html');
+link(cards,t('Código y datos','Code and data','Codi i dades'),'recursos.html');
+el(lab,'h3',t('Modelos interactivos','Interactive models','Models interactius'));
+const models=el(lab,'ul');
+for(const [url,...labels] of [
+['https://macrofun.shinyapps.io/modelo_logistico_simple/','Crecimiento logístico','Logistic growth','Creixement logístic'],
+['https://macrofun.shinyapps.io/modelo_logistico_acoplado','Modelos logísticos acoplados','Coupled logistic models','Models logístics acoblats'],
+['https://macrofun.shinyapps.io/modelo_logistico_acoplado3fases','Tres faunas evolutivas','Three evolutionary faunas','Tres faunes evolutives'],
+['https://pmneila.github.io/jsexp/grayscott/','Reacción y difusión','Reaction and diffusion','Reacció i difusió']])link(el(models,'li'),labels[k],url);
+el(lab,'h3',t('Vídeos y tutoriales','Videos and tutorials','Vídeos i tutorials'));
+link(lab,t('Introducción a Paleobiology Database','Introduction to the Paleobiology Database','Introducció a Paleobiology Database'),'https://bookdown.org/humgrafe/Paleobiologia/videos/Curso%20PBDB.mp4');
 el(lab,'h3',t('Juegos y repaso','Games and revision','Jocs i repàs')).id='repaso';
 link(lab,t('Acceder con la clave de aula','Enter with the class password','Entra amb la clau de l’aula'),'juegos/');
 const down=section('descargas',pages.descargas);
-link(down,t('Libro en castellano · PDF y EPUB','Spanish edition · PDF and EPUB','Llibre en castellà · PDF i EPUB'),'descargas.html');
-el(down,'p',t('Para guardar esta versión en PDF, selecciona Imprimir.','To save this edition as a PDF, choose Print.','Per a guardar esta edició en PDF, tria Imprimeix.'));
-el(down,'h3',t('Paleobiblioteca','Palaeolibrary','Paleobiblioteca'));
-el(down,'p',t('Biblioteca privada del autor.','The author’s private library.','Biblioteca privada de l’autor.'));
-link(down,t('Aplicación móvil','Mobile app','Aplicació mòbil'),'app/?lang='+codes[k]);
+const panel=label=>{const box=el(down,'article',null,'download');el(box,'h3',label);return box};
+const editions=panel(t('El libro','The book','El llibre'));
+for(const [i,name] of ['Castellano','English','Valencià'].entries()){
+ const line=el(editions,'div',null,'formats');el(line,'strong',name);
+ for(const ext of ['pdf','epub']){
+ const a=link(line,ext.toUpperCase(),'descargas/paleobiologia-esencial-'+['es','en','va'][i]+'-parcial.'+ext);
+ a.download='';a.setAttribute('aria-label',name+' · '+ext.toUpperCase())
+ }}
+const library=panel(t('Paleobiblioteca','Palaeolibrary','Paleobiblioteca'));
+el(library,'p',t('Acceso personal desde el ordenador de la oficina. Introduce la clave personal en la biblioteca.','Private access from the office computer. Enter your personal password in the library.','Accés personal des de l’ordinador del despatx. Introdueix la clau personal a la biblioteca.'));
+const unlock=el(library,'button',t('Abrir Paleobiblioteca','Open the library','Obri la Paleobiblioteca'));
+const setup=el(library,'details');
+el(setup,'summary',t('Configurar acceso en este dispositivo','Set up access on this device','Configura l’accés en este dispositiu'));
+el(setup,'p',t('Indica una vez el puerto del servicio local. Solo se guardará ese número en este navegador.','Enter the local service port once. Only this number will be saved in this browser.','Indica una vegada el port del servei local. Només es guardarà este número al navegador.'));
+const port=el(el(setup,'label',t('Puerto local','Local port','Port local')),'input');port.type='number';port.min=1024;port.max=65535;port.required=true;
+const save=el(setup,'button',t('Guardar y abrir','Save and open','Guarda i obri'));
+const info=el(setup,'p');info.setAttribute('role','status');
+const libraryKey='paleo.library.port:'+rootPath;
+function openLibrary(n){
+ if(!/^\d{4,5}$/.test(n)||+n<1024||+n>65535){setup.open=true;port.focus();return}
+ window.open('http://127.0.0.1:'+n+'/','_blank','noopener,noreferrer')
+}
+unlock.onclick=()=>{let n;try{n=localStorage.getItem(libraryKey)}catch{}openLibrary(n)};
+save.onclick=()=>{
+ if(!port.reportValidity())return;
+ try{localStorage.setItem(libraryKey,port.value);info.textContent=t('Acceso guardado.','Access saved.','Accés guardat.')}catch{}
+ openLibrary(port.value)
+};
+const mobile=panel(t('Aplicación móvil','Mobile app','Aplicació mòbil'));
+el(mobile,'p',t('Instala la app o guarda la lectura en los tres idiomas para consultarla sin conexión.','Install the app or save the book in all three languages for offline reading.','Instal·la l’aplicació o guarda la lectura en les tres llengües per a consultar-la sense connexió.'));
+link(mobile,t('Abrir la app','Open the app','Obri l’aplicació'),'app/?lang='+codes[k]);
 const contact=section('contacto',pages.contacto);
 const mail='humberto.ferron@uv.es';link(contact,mail,'mailto:'+mail);
+el(contact,'p',t('Prepara el mensaje y envíalo desde tu aplicación de correo. Si no se abre, copia el texto y pégalo en tu correo web.','Send the draft from your email app. If it does not open, copy the text into your webmail.','Envia l’esborrany des de l’aplicació de correu. Si no s’obri, copia el text i apega’l al correu web.'));
 const form=el(contact,'form');
 function field(label,tag='input'){const a=el(el(form,'label',label),tag);a.required=true;return a}
 const name=field(t('Nombre','Name','Nom')),sender=field(t('Correo electrónico','Email','Correu electrònic'));sender.type='email';
 const topic=field(t('Asunto','Subject','Assumpte')),msg=field(t('Mensaje','Message','Missatge'),'textarea');msg.rows=5;
 el(form,'button',t('Abrir en mi correo','Open in my email app','Obri en el meu correu'));
 form.onsubmit=e=>{e.preventDefault();location.href='mailto:'+mail+'?subject='+encodeURIComponent(topic.value)+'&body='+encodeURIComponent(msg.value+'\n\n'+name.value+'\n'+sender.value)};
+const copy=el(form,'button',t('Copiar mensaje','Copy message','Copia el missatge'));copy.type='button';
+const feedback=el(form,'p');feedback.setAttribute('role','status');
+copy.onclick=async()=>{const text=[topic.value,msg.value,name.value,sender.value].join('\n\n');try{await navigator.clipboard.writeText(text);feedback.textContent=t('Mensaje copiado.','Message copied.','Missatge copiat.')}catch{feedback.replaceChildren();const a=el(feedback,'textarea');a.value=text;a.select()}};
 const bib=section('referencias',pages.referencias);
 for(const [key,r] of Object.entries(refs).sort((a,b)=>(a[1].author+a[1].year).localeCompare(b[1].author+b[1].year))){
  const p=el(bib,'p');p.id='ref-'+key;
@@ -150,9 +193,22 @@ const lic=section('licencia',pages.licencia);licence.forEach(row=>inline(el(lic,
 link(lic,t('Créditos de las ilustraciones','Image credits','Crèdits de les il·lustracions'),'creditos.html');
 document.body.replaceChildren(root);
 if(!navigator.onLine)dispatchEvent(new Event('offline'));
-function go(id){const node=document.getElementById(id);if(!node)return;if(node.tagName==='DETAILS')node.open=true;node.scrollIntoView()}
+const screens=[...main.children].filter(x=>x.tagName==='SECTION');
+const isReading=s=>s.id==='lectura'||s.classList.contains('passage');
+function go(id){
+ const node=document.getElementById(id)||home;
+ const parent=node.closest('section')||home;
+ const reading=isReading(parent);
+ for(const s of screens)s.hidden=reading?!isReading(s):s!==parent;
+ if(node.tagName==='DETAILS')node.open=true;
+ active=parent.id;back.hidden=parent===home;print.hidden=!reading;
+ if(node===parent&&!parent.classList.contains('passage'))window.scrollTo({top:0,behavior:'instant'});
+ else node.scrollIntoView({behavior:'instant',block:'start'});
+ languages.forEach((a,i)=>a.href=to(codes[i],active));
+}
+root.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('#')&&a.hash===location.hash){e.preventDefault();go(a.hash.slice(1))}});
 addEventListener('hashchange',()=>go(decodeURIComponent(location.hash.slice(1))));
-if(target)go(target);
+go(target||'inicio');
 if(target && query.has('passage'))history.replaceState(null,'',to(codes[k],target));
 let scheduled=false,last,saveTimer;
 function remember(){
@@ -162,7 +218,7 @@ function remember(){
 addEventListener('pagehide',remember);
 const anchors=[...main.querySelectorAll('section')];
 function sync(){
- const node=anchors.find(n=>n.getBoundingClientRect().bottom>90);
+ const node=anchors.find(n=>!n.hidden&&n.getBoundingClientRect().bottom>90);
  if(node){
  active=node.id;
  if(ids.includes(active)&&active!==last){last=active;clearTimeout(saveTimer);saveTimer=setTimeout(remember,550)}

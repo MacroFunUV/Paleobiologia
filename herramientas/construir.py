@@ -24,6 +24,9 @@ def build(html_only=False):
     for ext in ['pdf','epub']:
         p=out/'es'/('paleobiologia-esencial-es-parcial.'+ext)
         if p.exists():shutil.copy2(p,downloads/p.name)
+    if not html_only:
+        from ediciones_traducidas import translations
+        translations(out, downloads, quarto)
     # Keep the original Spanish edition accessible alongside the trilingual reader.
     chapter=out/'es'/'introduccion.html'
     source=chapter.read_text(encoding='utf8')
