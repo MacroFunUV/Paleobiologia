@@ -48,16 +48,20 @@ def prepare():
             {'src': 'assets/app-icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
         ],
         'shortcuts': [
-            {'name': 'Leer el libro', 'url': './es/introduccion.html'},
-            {'name': 'Tutores por temas', 'url': './asistentes/'},
-            {'name': 'Explorar la deriva genética', 'url': './laboratorio/deriva.html'},
+            {'name': 'Leer el libro', 'url': './index.html#lectura'},
+            {'name': 'Tutores por temas', 'url': './index.html#tutores'},
+            {'name': 'Explorar la deriva genética', 'url': './index.html#C1-B06.P060'},
         ],
     })
+    book = json.loads((PORTAL / 'assets/libro-trilingue.json').read_text(encoding='utf8'))
+    blocks = []
+    for chapter in book['chapters']:
+        ids = [row[0] for row in chapter['sections']]
+        assert ids and len(chapter['title']) == 3
+        blocks.append(dict(start=ids[0], ids=ids, labels=chapter['title'],
+                           title=chapter['title'][0], href='index.html#'+ids[0]))
     write_json(PORTAL / 'app/app-data.json', {
-        'edition': edition['version'], 'book_fingerprint': fingerprint,
-        'blocks': [{'id': b['id'], 'title': b['title'],
-                    'href': f"es/{b['chapter_file']}.html#{b['passages'][0]}"}
-                   for b in edition['blocks']],
+        'edition': edition['version'], 'book_fingerprint': fingerprint, 'blocks': blocks,
     })
     for path in PORTAL.rglob('*.html'):
         prefix = '../' * len(path.relative_to(PORTAL).parts[:-1])
@@ -115,6 +119,17 @@ def finalize(site):
              'asistentes/tutores.json', 'asistentes/ammonite.svg', 'laboratorio/deriva.html',
              'assets/app-icon.svg', 'assets/app-icon-192.png', 'assets/app-icon-512.png',
              'assets/app-icon-maskable-512.png']
+    shared = ['assets/libro-trilingue.json', 'assets/lectura.js', 'assets/lectura.css']
+    shared += ['recursos/'+slug+'-'+language+'.html' for slug in ('deriva','rarefaccion') for language in ('es','en','va')]
+    for name in shared:
+        assert (site/name).is_file(), name
+    queue.extend(shared)
+    book = json.loads((site / shared[0]).read_text(encoding='utf8'))
+    for chapter in book['chapters']:
+        for pid, rows in chapter['sections']:
+            for row in rows:
+                if row[0] == 'img' and row[4]['src'].startswith('assets/'):
+                    queue.append('es/'+row[4]['src'])
     found = set()
     while queue:
         name = queue.pop()
@@ -143,6 +158,7 @@ def finalize(site):
             queue.append(relative)
     files = [{'path': name, 'bytes': (site / name).stat().st_size,
               'sha256': hashlib.sha256((site / name).read_bytes()).hexdigest()} for name in sorted(found)]
+    assert set(shared) <= found
     version = hashlib.sha256(json.dumps(files, separators=(',', ':')).encode()).hexdigest()
     data = json.loads((site / 'app/app-data.json').read_text(encoding='utf8'))
     write_json(site / 'app/offline-book.json', {

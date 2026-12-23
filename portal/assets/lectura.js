@@ -1,7 +1,11 @@
 (async function(){
 'use strict';
 const codes=['CAS','ENG','VAL'], lang=['es','en-GB','ca-valencia'], query=new URLSearchParams(location.search);
-let k=Math.max(0,codes.indexOf(query.get('lang')));
+const rootPath=new URL('./',location.href).pathname;
+const prefKey='paleo.lang:'+rootPath, positionKey='paleobiologia:last-reading:'+rootPath;
+let chosen=query.get('lang');
+try{if(!codes.includes(chosen))chosen=localStorage.getItem(prefKey);else localStorage.setItem(prefKey,chosen)}catch{}
+const k=Math.max(0,codes.indexOf(chosen));
 const t=(...v)=>v[k], el=(parent,tag,value,cls)=>{
  const n=document.createElement(tag); if(value!=null)n.textContent=value;if(cls)n.className=cls;parent.append(n);return n
 }, link=(p,text,href)=>{
@@ -34,6 +38,7 @@ chapters.forEach((c,i)=>option(c.sections[0][0],(i+1)+' · '+c.title[k]));
 const pages={glosario:t('Glosario','Glossary','Glossari'),tutores:t('Tutores','Tutors','Tutors'),practicas:t('Aplicaciones y prácticas','Activities and practicals','Aplicacions i pràctiques'),descargas:t('Descargas','Downloads','Descàrregues'),referencias:t('Bibliografía','References','Bibliografia'),licencia:t('Licencia','Licence','Llicència'),contacto:t('Contacto','Contact','Contacte')};
 for(const [id,name] of Object.entries(pages))option(id,name);
 menu.onchange=()=>{location.hash=menu.value;document.getElementById(menu.value)?.scrollIntoView();menu.selectedIndex=0};
+link(bar,'App','app/?lang='+codes[k]);
 const print=el(bar,'button',t('Imprimir','Print','Imprimeix'));
 print.onclick=async()=>{const imgs=[...root.querySelectorAll('img')];imgs.forEach(x=>x.loading='eager');await Promise.allSettled(imgs.map(x=>x.decode()));window.print()};
 const main=el(root,'main');
@@ -45,7 +50,7 @@ el(home,'p',t('El registro fósil, sus preguntas y las herramientas que nos perm
 const links=el(home,'div',null,'choices');
 link(links,t('Comenzar la lectura','Start reading','Comença la lectura'),'#lectura');
 for(const id of ['practicas','descargas','glosario','tutores','contacto'])link(links,pages[id],'#'+id);
-link(links,t('App móvil','Mobile app','Aplicació mòbil'),'app/');
+link(links,t('App móvil','Mobile app','Aplicació mòbil'),'app/?lang='+codes[k]);
 const search=el(home,'input');search.type='search';search.placeholder=t('Buscar en el libro','Search the book','Busca en el llibre');search.setAttribute('aria-label',search.placeholder);
 const results=el(home,'div',null,'matches');results.setAttribute('aria-live','polite');
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
@@ -123,7 +128,7 @@ link(down,t('Libro en castellano · PDF y EPUB','Spanish edition · PDF and EPUB
 el(down,'p',t('Para guardar esta versión en PDF, selecciona Imprimir.','To save this edition as a PDF, choose Print.','Per a guardar esta edició en PDF, tria Imprimeix.'));
 el(down,'h3',t('Paleobiblioteca','Palaeolibrary','Paleobiblioteca'));
 el(down,'p',t('Biblioteca privada del autor.','The author’s private library.','Biblioteca privada de l’autor.'));
-link(down,t('Aplicación móvil','Mobile app','Aplicació mòbil'),'app/');
+link(down,t('Aplicación móvil','Mobile app','Aplicació mòbil'),'app/?lang='+codes[k]);
 const contact=section('contacto',pages.contacto);
 const mail='humberto.ferron@uv.es';link(contact,mail,'mailto:'+mail);
 const form=el(contact,'form');
@@ -144,14 +149,24 @@ for(const [key,r] of Object.entries(refs).sort((a,b)=>(a[1].author+a[1].year).lo
 const lic=section('licencia',pages.licencia);licence.forEach(row=>inline(el(lic,'p'),row[k]));
 link(lic,t('Créditos de las ilustraciones','Image credits','Crèdits de les il·lustracions'),'creditos.html');
 document.body.replaceChildren(root);
+if(!navigator.onLine)dispatchEvent(new Event('offline'));
 function go(id){const node=document.getElementById(id);if(!node)return;if(node.tagName==='DETAILS')node.open=true;node.scrollIntoView()}
 addEventListener('hashchange',()=>go(decodeURIComponent(location.hash.slice(1))));
 if(target)go(target);
-let scheduled=false;
+if(target && query.has('passage'))history.replaceState(null,'',to(codes[k],target));
+let scheduled=false,last,saveTimer;
+function remember(){
+ if(!last)return;
+ try{localStorage.setItem(positionKey,JSON.stringify({href:rootPath+'index.html#'+last,title:chapters.find(c=>c.sections.some(s=>s[0]===last))?.title[k],saved:Date.now()}))}catch{}
+}
+addEventListener('pagehide',remember);
 const anchors=[...main.querySelectorAll('section')];
 function sync(){
  const node=anchors.find(n=>n.getBoundingClientRect().bottom>90);
- if(node)active=node.id;
+ if(node){
+ active=node.id;
+ if(ids.includes(active)&&active!==last){last=active;clearTimeout(saveTimer);saveTimer=setTimeout(remember,550)}
+}
  languages.forEach((a,i)=>a.href=to(codes[i],active));scheduled=false
 }
 sync();addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(sync)}},{passive:true});

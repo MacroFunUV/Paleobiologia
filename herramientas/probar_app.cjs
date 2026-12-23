@@ -68,8 +68,8 @@ async function manifestFor(entries, versionSeed='') {
   assert(![...stores.values()].some(c=>c.has(base+'es/introduccion.html')));
   assert.equal(await message('STATUS','https://example.com/'), undefined);
   for (const [url, method] of [[base+'api/jobs','GET'],[base+'asistentes/config.json','GET'],[base+'descargas/book.pdf','GET'],[base+'query','POST'],['https://private.example/api/chat','GET']]) assert.equal(await fetchEvent(url,method),undefined);
-  const first = await manifestFor({'es/introduccion.html':'APPROVED TEXT','es/assets/example.png':'ILLUSTRATION','laboratorio/deriva.html':'SIMULATION'});
-  const saved = await message('DOWNLOAD_BOOK'); assert.equal(saved.saved,true); assert.equal(saved.files,3);
+  const first = await manifestFor({'es/introduccion.html':'APPROVED TEXT','es/assets/example.png':'ILLUSTRATION','laboratorio/deriva.html':'SIMULATION','index.html':'READER','assets/libro-trilingue.json':'LANGUAGES','recursos/deriva-va.html':'DERIVA','recursos/rarefaccion-en.html':'RAREFACTION'});
+  const saved = await message('DOWNLOAD_BOOK'); assert.equal(saved.saved,true); assert.equal(saved.files,7);
   offline=true;
   assert.equal((await (await fetchEvent(base+'app/offline-book.json')).json()).version,first.version);
   assert.equal(await (await fetchEvent(base+'es/introduccion.html?version=2','GET','navigate')).text(),'APPROVED TEXT');
@@ -78,6 +78,12 @@ async function manifestFor(entries, versionSeed='') {
   assert.equal(await (await fetchEvent(base+'not-saved.html','GET','navigate')).text(),'OFFLINE HELP');
   offline=false;
   // A corrupt/interrupted update must never replace the complete previous copy.
+  for (const code of ['CAS','ENG','VAL']) {
+    assert.equal(await (await fetchEvent(base+'index.html?lang='+code,'GET','navigate')).text(),'READER');
+  }
+  assert.equal(await (await fetchEvent(base+'assets/libro-trilingue.json')).text(),'LANGUAGES');
+  assert.equal(await (await fetchEvent(base+'recursos/deriva-va.html')).text(),'DERIVA');
+  assert.equal(await (await fetchEvent(base+'recursos/rarefaccion-en.html')).text(),'RAREFACTION');
   const next = await manifestFor({'es/introduccion.html':'NEW EDITION','es/assets/example.png':'NEW IMAGE'},'new');
   net.set(base+'es/assets/example.png','TRUNCATED');
   assert.equal((await message('DOWNLOAD_BOOK')).type,'error');

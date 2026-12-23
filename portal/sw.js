@@ -47,6 +47,11 @@ async function savedBooks() {
   return books.sort((a,b) => b.metadata.saved_at - a.metadata.saved_at);
 }
 async function offlineResponse(request) {
+  const relative = new URL(request.url).pathname.slice(BASE.pathname.length);
+  if (CORE_FILES.includes(relative) && relative !== 'app/offline-book.json') {
+    const current = await (await caches.open(CORE_CACHE)).match(request,{ignoreSearch:true});
+    if (current) return current;
+  }
   for (const book of await savedBooks()) {
     const match = await book.cache.match(request, {ignoreSearch:true}); if (match) return match;
     const url = new URL(request.url);

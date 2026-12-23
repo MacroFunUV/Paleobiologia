@@ -5,6 +5,27 @@
   const base = new URL('../', script.src);
   const isAppHome = !!document.querySelector('.mobile-app #published-blocks');
   const storageKey = 'paleobiologia:last-reading:' + base.pathname;
+  const codes=['CAS','ENG','VAL'], pref='paleo.lang:'+base.pathname;
+  let code=new URL(location.href).searchParams.get('lang');
+  try{if(!codes.includes(code))code=localStorage.getItem(pref);else localStorage.setItem(pref,code)}catch{}
+  const i=Math.max(0,codes.indexOf(code)), pick=(...items)=>items[i];
+  const words={"Tu espacio de lectura · Paleobiología Esencial":["Your reading space · Essential Palaeobiology","El teu espai de lectura · Paleobiologia essencial"],"Paleobiología":["Essential","Paleobiologia"],"ESENCIAL · MACROFUNUV":["PALAEOBIOLOGY · MACROFUNUV","ESSENCIAL · MACROFUNUV"],"Web del libro ↗":["Book website ↗","Web del llibre ↗"],"Tu espacio de lectura":["Your reading space","El teu espai de lectura"],"La historia de la vida,":["The history of life,","La història de la vida,"],"siempre a mano.":["always to hand.","sempre a mà."],"Lee, vuelve a tus preguntas y conecta lo que aprendes con las evidencias del pasado.":["Read, revisit your questions and connect what you learn with evidence from the past.","Llig, reprén les teues preguntes i relaciona el que aprens amb les evidències del passat."],"Instalar en mi móvil":["Install on my phone","Instal·la al mòbil"],"Cómo instalarla":["How to install","Com s’instal·la"],"Empieza por aquí":["Start here","Comença ací"],"Introducción a la paleobiología":["Introduction to palaeobiology","Introducció a la paleobiologia"],"El registro fósil, las primeras interpretaciones y el desarrollo de las ideas evolutivas.":["The fossil record, its earliest interpretations and the development of evolutionary thought.","El registre fòssil, les primeres interpretacions i el desenvolupament de les idees evolutives."],"Comenzar la lectura":["Start reading","Comença la lectura"],"Explora y estudia":["Explore and study","Explora i estudia"],"A tu ritmo":["At your own pace","Al teu ritme"],"Conversar con el libro":["Ask the tutors","Pregunta als tutors"],"Tutores por temas, lecturas y fuentes.":["Browse tutors by topic, reading and source.","Consulta els tutors per temes, lectures i fonts."],"Con conexión y clave de aula":["Online with a class password","Amb connexió i clau d’aula"],"Prácticas y simulaciones":["Practicals and simulations","Pràctiques i simulacions"],"Simula la deriva genética y explora la rarefacción en R.":["Simulate genetic drift and explore rarefaction in R.","Simula la deriva genètica i explora la rarefacció en R."],"También en la lectura guardada":["Also available offline","També disponible sense connexió"],"Repaso interactivo":["Interactive revision","Repàs interactiu"],"Actividades y preguntas para repasar.":["Activities and questions to help you revise.","Activitats i preguntes per a repassar."],"Algunas actividades necesitan conexión":["Some activities require internet access","Algunes activitats necessiten connexió"],"Paleobiología en juego":["Palaeobiology games","Paleobiologia en joc"],"Cuatro juegos de mesa vinculados al libro.":["Four board games to accompany the book.","Quatre jocs de taula vinculats al llibre."],"Clave de aula · Requiere conexión":["Class password · Online only","Clau d’aula · Cal connexió"],"Otras formas de leer":["Other ways to read","Altres maneres de llegir"],"PDF y EPUB en castellano.":["PDF and EPUB in Spanish.","PDF i EPUB en castellà."],"Descarga independiente":["Separate download","Descàrrega independent"],"La lectura publicada":["Published sections","Apartats publicats"],"Edición en preparación":["Edition in progress","Edició en preparació"],"Abrir la Introducción":["Open the introduction","Obri la introducció"],"Los nuevos apartados aparecerán aquí cuando se incorporen al libro.":["New sections will appear here as they are published.","Els apartats nous apareixeran ací a mesura que es publiquen."],"Llévate la lectura":["Take the book with you","Emporta’t el llibre"],"Sin conexión":["Offline","Sense connexió"],"Guarda el libro en los tres idiomas, el glosario y las dos prácticas. Las imágenes externas necesitan conexión.":["Save the book in all three languages, the glossary and both practicals. External images require an internet connection.","Guarda el llibre en les tres llengües, el glossari i les dues pràctiques. Les imatges externes necessiten connexió."],"Consultando el tamaño de la lectura…":["Checking download size…","Calculant la mida de la descàrrega…"],"Guardar lectura":["Save for offline reading","Guarda la lectura"],"Eliminar copia guardada":["Remove saved copy","Elimina la còpia guardada"],"Preparando el guardado en este navegador…":["Preparing offline storage…","Preparant el navegador per a guardar la lectura…"],"Los tutores, los vídeos y las aplicaciones externas necesitan conexión. Los PDF y EPUB se descargan aparte.":["Tutors, videos and external apps require internet access. Download PDF and EPUB files separately.","Els tutors, els vídeos i les aplicacions externes necessiten connexió. Els fitxers PDF i EPUB es descarreguen a banda."],"Cómo instalar la aplicación":["How to install the app","Com s’instal·la l’aplicació"],"En Android, abre esta página en Chrome y pulsa «Instalar en mi móvil». Si el navegador no muestra la instalación, abre su menú ⋮ y busca «Instalar aplicación» o «Añadir a pantalla de inicio».":["On Android, open this page in Chrome and tap ‘Install on my phone’. If the option does not appear, open the ⋮ menu and choose ‘Install app’ or ‘Add to Home screen’.","En Android, obri esta pàgina en Chrome i toca «Instal·la al mòbil». Si no apareix l’opció, obri el menú ⋮ i tria «Instal·la l’aplicació» o «Afig a la pantalla d’inici»."],"La app mostrará la edición más reciente al conectarte. Actualiza la copia sin conexión desde esta página.":["The app shows the latest edition when you’re online. Update your offline copy here.","L’aplicació mostrarà l’edició més recent quan et connectes. Actualitza la còpia sense connexió des d’ací."],"En el iPhone, abre la página en Safari y elige Compartir y Añadir a pantalla de inicio.":["On iPhone, open the page in Safari, tap Share and choose Add to Home Screen.","En l’iPhone, obri la pàgina en Safari, toca Compartir i tria Afig a la pantalla d’inici."],"Tu punto de lectura y la copia que guardes se conservan solo en este dispositivo.":["Your reading position and offline copy are stored only on this device.","El punt de lectura i la còpia que guardes es conserven només en este dispositiu."],"Licencia":["Licence","Llicència"],"Créditos":["Credits","Crèdits"],"Bibliografía":["References","Bibliografia"],"Inicio":["Home","Inici"],"Leer":["Read","Llig"],"Tutores":["Tutors","Tutors"],"Actividades":["Activities","Activitats"],"Glosario":["Glossary","Glossari"],"Buscar en el libro":["Search the book","Busca en el llibre"],"Contacto":["Contact","Contacte"],"Instalar aplicación":["Install app","Instal·la l’aplicació"],"Estás usando tu aplicación de lectura.":["You’re using the installed app.","Estàs utilitzant l’aplicació instal·lada."],"Instalación confirmada. Encontrarás el icono entre tus aplicaciones.":["Installed. Look for the icon among your apps.","Instal·lació confirmada. Trobaràs la icona entre les aplicacions."],"Puedes volver a instalarla desde el menú del navegador.":["You can install it later from your browser menu.","Pots instal·lar-la més avant des del menú del navegador."],"Abre el menú del navegador para instalar la aplicación.":["Open your browser menu to install the app.","Obri el menú del navegador per a instal·lar l’aplicació."],"Abre el menú ⋮ de Chrome y busca «Instalar aplicación» o «Añadir a pantalla de inicio».":["In Chrome’s ⋮ menu, choose Install app or Add to Home screen.","En el menú ⋮ de Chrome, tria Instal·la l’aplicació o Afig a la pantalla d’inici."],"Estás sin conexión. Los tutores y los recursos externos necesitan Internet.":["You’re offline. Tutors and external resources need internet access.","Estàs sense connexió. Els tutors i els recursos externs necessiten internet."],"Abrir la lectura guardada":["Open saved reading","Obri la lectura guardada"],"Continuar la lectura →":["Resume reading →","Continua la lectura →"],"Donde lo dejaste":["Where you left off","On ho vas deixar"],"Tu punto de lectura está guardado en este dispositivo.":["Your place is saved on this device.","El punt de lectura està guardat en este dispositiu."],"Lectura guardada":["Saved for offline reading","Lectura guardada"],"La lectura publicada está lista para abrirse sin conexión en este dispositivo.":["The book is ready to read offline on this device.","Ja pots llegir el llibre sense connexió en este dispositiu."],"Actualizar lectura guardada":["Update offline copy","Actualitza la lectura guardada"],"Hay una nueva edición disponible para guardar.":["A new edition is available to save.","Hi ha una nova edició disponible per a guardar."],"Tu copia guardada sigue disponible. Podrás actualizarla cuando te conectes.":["Your saved copy is available. You can update it when you’re online.","La còpia guardada continua disponible. Podràs actualitzar-la quan et connectes."],"Puedes guardar la lectura antes de salir o viajar.":["Save the book before travelling.","Pots guardar el llibre abans de viatjar."],"Conéctate para guardar la lectura por primera vez.":["Connect to the internet to save the book for the first time.","Connecta’t per a guardar el llibre per primera vegada."],"Guardando el texto y las ilustraciones…":["Saving text and illustrations…","Guardant el text i les il·lustracions…"],"Abrir el libro publicado":["Open the published book","Obri el llibre publicat"],"El tamaño de la lectura se mostrará al conectarte.":["Connect to see the download size.","Veuràs la mida de la descàrrega quan et connectes."],"La copia sin conexión se ha eliminado de este dispositivo. Puedes volver a guardarla cuando quieras.":["Offline copy removed. Save it again at any time.","S’ha eliminat la còpia sense connexió. Pots tornar a guardar-la quan vulgues."],"Este navegador permite leer el libro, pero no ha podido preparar el guardado. Abre la página en Chrome para Android.":["Offline storage is unavailable in this browser. Try Chrome on Android.","Este navegador no ha pogut preparar la descàrrega. Prova Chrome en Android."],"Para instalar y guardar la lectura, abre esta página en Chrome para Android.":["Open this page in Chrome on Android to install the app and save the book.","Obri la pàgina en Chrome per a Android per a instal·lar l’aplicació i guardar el llibre."],"Paleobiología Esencial":["Essential Palaeobiology","Paleobiologia essencial"],"Lectura sin conexión · Paleobiología Esencial":["Offline reading · Essential Palaeobiology","Lectura sense connexió · Paleobiologia essencial"],"Ahora estás sin conexión.":["You’re offline.","Ara estàs sense connexió."],"Si guardaste la lectura en este dispositivo, puedes abrirla desde la aplicación. Los tutores, los vídeos, los PDF y las actividades externas necesitan conexión.":["Open your saved book from the app. Tutors, videos, PDFs and external activities require internet access.","Obri la lectura guardada des de l’aplicació. Els tutors, els vídeos, els PDF i les activitats externes necessiten connexió."],"Abrir mi espacio de lectura →":["Open my reading space →","Obri el meu espai de lectura →"],"Cuando vuelvas a conectarte, podrás guardar o actualizar la lectura publicada.":["You can save or update the book when you’re back online.","Quan tornes a connectar-te, podràs guardar o actualitzar la lectura."],"Navegación de la aplicación":["App navigation","Navegació de l’aplicació"],"Progreso de guardado de la lectura":["Download progress","Progrés de la descàrrega"]};
+  function tr(s){return i && words[s.trim()] ? s.replace(s.trim(),words[s.trim()][i-1]) : s}
+  function reader(id){
+    const u=new URL('index.html',base);u.searchParams.set('lang',codes[i]);u.hash=id;return u;
+  }
+  if(document.body.classList.contains('mobile-app')){
+    document.documentElement.lang=pick('es','en-GB','ca-valencia');
+    document.title=tr(document.title);
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement.closest('script,style'))n.data=tr(n.data)}
+    for(const n of document.querySelectorAll('[aria-label]'))n.setAttribute('aria-label',tr(n.getAttribute('aria-label')));
+    for(const a of document.querySelectorAll('a[href]')){
+      const url=new URL(a.href);
+      if(url.pathname===base.pathname+'index.html')a.href=reader(url.searchParams.get('passage')||'inicio');
+      if(a.closest('.app-languages')&&url.searchParams.get('lang')===codes[i])a.setAttribute('aria-current','page')
+    }
+  }
   let installPrompt = null;
   let installed = matchMedia('(display-mode: standalone)').matches;
   let workerRegistration;
@@ -13,15 +34,15 @@
   let downloading = false;
   const $ = id => document.getElementById(id);
   const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
-  const sizeLabel = bytes => (bytes / 1048576).toLocaleString('es', {maximumFractionDigits: 1}) + ' MB';
+  const sizeLabel = bytes => (bytes / 1048576).toLocaleString(pick('es','en-GB','ca'), {maximumFractionDigits: 1}) + ' MB';
   const safeURL = value => { try { const url = new URL(value, base); return url.origin === base.origin && url.pathname.startsWith(base.pathname) ? url : null; } catch { return null; } };
 
   function updateInstall() {
     document.querySelectorAll('[data-install-app]').forEach(button => {
       button.hidden = installed;
-      button.textContent = installPrompt ? 'Instalar aplicación' : 'Instalar en mi móvil';
+      button.textContent = installPrompt ? tr('Instalar aplicación') : tr('Instalar en mi móvil');
     });
-    if (installed && $('install-status')) $('install-status').textContent = 'Estás usando tu aplicación de lectura.';
+    if (installed && $('install-status')) $('install-status').textContent = tr('Estás usando tu aplicación de lectura.');
   }
   window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; updateInstall(); });
   window.addEventListener('appinstalled', () => { installed = true; installPrompt = null; updateInstall(); });
@@ -31,12 +52,12 @@
       try {
         await prompt.prompt();
         const choice = await prompt.userChoice;
-        if ($('install-status')) $('install-status').textContent = choice.outcome === 'accepted' ? 'Instalación confirmada. Encontrarás el icono entre tus aplicaciones.' : 'Puedes volver a instalarla desde el menú del navegador.';
-      } catch { if ($('install-status')) $('install-status').textContent = 'Abre el menú del navegador para instalar la aplicación.'; }
+        if ($('install-status')) $('install-status').textContent = choice.outcome === 'accepted' ? tr('Instalación confirmada. Encontrarás el icono entre tus aplicaciones.') : tr('Puedes volver a instalarla desde el menú del navegador.');
+      } catch { if ($('install-status')) $('install-status').textContent = tr('Abre el menú del navegador para instalar la aplicación.'); }
     } else {
       const help = $('instalar');
       if (help) { help.open = true; help.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); }
-      if ($('install-status')) $('install-status').textContent = 'Abre el menú ⋮ de Chrome y busca «Instalar aplicación» o «Añadir a pantalla de inicio».';
+      if ($('install-status')) $('install-status').textContent = /iPhone|iPad/.test(navigator.userAgent) ? tr('En el iPhone, abre la página en Safari y elige Compartir y Añadir a pantalla de inicio.') : tr('Abre el menú ⋮ de Chrome y busca «Instalar aplicación» o «Añadir a pantalla de inicio».');
     }
     updateInstall();
   }));
@@ -50,8 +71,8 @@
     if (navigator.onLine) { notice?.remove(); return; }
     if (!notice) {
       notice = element('aside', undefined, 'paleo-offline-notice'); notice.id = 'paleo-offline-notice'; notice.setAttribute('role', 'status');
-      notice.append(document.createTextNode('Estás sin conexión. Los tutores y los recursos externos necesitan Internet. '));
-      const link = element('a', 'Abrir la lectura guardada'); link.href = new URL('app/', base); notice.append(link);
+      notice.append(document.createTextNode(tr('Estás sin conexión. Los tutores y los recursos externos necesitan Internet.')+' '));
+      const link = element('a', tr('Abrir la lectura guardada')); link.href = new URL('app/', base); notice.append(link);
       (document.querySelector('main') || document.body).prepend(notice);
     }
   }
@@ -88,17 +109,17 @@
     const data = await response.json();
     const list = $('published-blocks'); list.replaceChildren();
     for (const block of data.blocks) {
-      const url = safeURL(block.href); if (!url) continue;
-      const item = element('li'); const link = element('a', block.title); link.href = url; item.append(link); list.append(item);
+      const url = reader(block.start);
+      const item = element('li'); const link = element('a', block.labels[i]); link.href = url; item.append(link); list.append(item);
     }
-    $('edition-label').textContent = data.blocks.length + ' apartados disponibles';
+    $('edition-label').textContent = data.blocks.length + pick(' apartados disponibles',' sections available',' apartats disponibles');
     try {
       const resume = JSON.parse(localStorage.getItem(storageKey) || 'null');
       const url = resume && safeURL(resume.href);
-      if (url && url.pathname.includes('/es/') && /^#C\d-B\d{2}\.P\d{3}[a-z]?$/.test(url.hash)) {
-        $('continue-reading').href = url; $('continue-reading').textContent = 'Continuar la lectura →';
-        $('resume-title').textContent = resume.title || 'Vuelve a tu último apartado';
-        $('resume-label').textContent = 'Donde lo dejaste'; $('resume-description').textContent = 'Tu punto de lectura está guardado en este dispositivo.';
+      if (url && data.blocks.some(b=>b.ids.includes(url.hash.slice(1))) && /^#C\d-B\d{2}\.P\d{3}[a-z]?$/.test(url.hash)) {
+        $('continue-reading').href = reader(url.hash.slice(1)); $('continue-reading').textContent = tr('Continuar la lectura →');
+        $('resume-title').textContent = data.blocks.find(b=>b.ids.includes(url.hash.slice(1))).labels[i];
+        $('resume-label').textContent = tr('Donde lo dejaste'); $('resume-description').textContent = tr('Tu punto de lectura está guardado en este dispositivo.');
       }
     } catch {}
   }
@@ -127,14 +148,14 @@
     $('delete-reading').hidden = !ready;
     $('save-reading').disabled = !workerRegistration || !offlineManifest || !navigator.onLine;
     if (ready && savedState.version === offlineManifest?.version) {
-      $('save-reading').textContent = 'Lectura guardada'; $('save-reading').disabled = true;
-      $('offline-status').textContent = 'La lectura publicada está lista para abrirse sin conexión en este dispositivo.';
+      $('save-reading').textContent = tr('Lectura guardada'); $('save-reading').disabled = true;
+      $('offline-status').textContent = tr('La lectura publicada está lista para abrirse sin conexión en este dispositivo.');
     } else if (ready) {
-      $('save-reading').textContent = 'Actualizar lectura guardada';
-      $('offline-status').textContent = navigator.onLine ? 'Hay una nueva edición disponible para guardar.' : 'Tu copia guardada sigue disponible. Podrás actualizarla cuando te conectes.';
+      $('save-reading').textContent = tr('Actualizar lectura guardada');
+      $('offline-status').textContent = navigator.onLine ? tr('Hay una nueva edición disponible para guardar.') : tr('Tu copia guardada sigue disponible. Podrás actualizarla cuando te conectes.');
     } else {
-      $('save-reading').textContent = 'Guardar lectura';
-      $('offline-status').textContent = navigator.onLine ? 'Puedes guardar la lectura antes de salir o viajar.' : 'Conéctate para guardar la lectura por primera vez.';
+      $('save-reading').textContent = tr('Guardar lectura');
+      $('offline-status').textContent = navigator.onLine ? tr('Puedes guardar la lectura antes de salir o viajar.') : tr('Conéctate para guardar la lectura por primera vez.');
     }
   }
 
@@ -142,32 +163,35 @@
   async function downloadBook() {
     if (downloading) return;
     downloading = true; $('save-reading').disabled = true; $('delete-reading').disabled = true; $('download-progress').hidden = false;
-    $('offline-status').textContent = 'Guardando el texto y las ilustraciones…';
+    $('offline-status').textContent = tr('Guardando el texto y las ilustraciones…');
     try {
       savedState = await messageWorker('DOWNLOAD_BOOK', data => {
         $('download-progress').value = data.percent;
-        $('offline-status').textContent = 'Guardando la lectura… ' + data.percent + ' %';
+        $('offline-status').textContent = pick('Guardando la lectura… ','Saving… ','Guardant la lectura… ') + data.percent + ' %';
       });
       downloading = false; updateSavedUI();
-    } catch (error) { downloading = false; $('offline-status').textContent = error.message; $('save-reading').disabled = !navigator.onLine; }
+    } catch (error) { downloading = false; $('offline-status').textContent = pick(error.message,'Could not update the offline copy. Check your connection and free space, then try again.','No s’ha pogut actualitzar la còpia. Comprova la connexió i l’espai disponible i torna-ho a provar.'); $('save-reading').disabled = !navigator.onLine; }
     finally { $('delete-reading').disabled = false; $('download-progress').hidden = true; }
   }
 
   async function prepareHome() {
-    try { await loadContents(); } catch { $('edition-label').textContent = 'Abrir el libro publicado'; }
+    try { await loadContents(); } catch { $('edition-label').textContent = tr('Abrir el libro publicado'); }
     try {
       const response = await fetch(new URL('app/offline-book.json', base), {cache: 'no-store'});
       if (!response.ok) throw new Error('No disponible');
       offlineManifest = await response.json();
-      $('offline-size').textContent = 'Descarga aproximada: ' + sizeLabel(offlineManifest.bytes) + '. Incluye los ' + offlineManifest.blocks + ' apartados publicados y sus ilustraciones.';
-    } catch { $('offline-size').textContent = 'El tamaño de la lectura se mostrará al conectarte.'; }
+      $('offline-size').textContent = pick('Descarga aproximada','Estimated download','Descàrrega aproximada')+' · '+sizeLabel(offlineManifest.bytes);
+    } catch { $('offline-size').textContent = tr('El tamaño de la lectura se mostrará al conectarte.'); }
     $('save-reading').addEventListener('click', downloadBook);
     $('delete-reading').addEventListener('click', async () => {
       if (downloading) return;
-      try { await messageWorker('REMOVE_BOOK'); savedState = {saved:false}; updateSavedUI(); $('offline-status').textContent = 'La copia sin conexión se ha eliminado de este dispositivo. Puedes volver a guardarla cuando quieras.'; }
-      catch (error) { $('offline-status').textContent = error.message; }
+      try { await messageWorker('REMOVE_BOOK'); savedState = {saved:false}; updateSavedUI(); $('offline-status').textContent = tr('La copia sin conexión se ha eliminado de este dispositivo. Puedes volver a guardarla cuando quieras.'); }
+      catch (error) { $('offline-status').textContent = pick(error.message,'Could not update the offline copy. Check your connection and free space, then try again.','No s’ha pogut actualitzar la còpia. Comprova la connexió i l’espai disponible i torna-ho a provar.'); }
     });
-    window.addEventListener('online', updateSavedUI); window.addEventListener('offline', updateSavedUI);
+    window.addEventListener('online',async()=>{
+      try{const response=await fetch(new URL('app/offline-book.json',base),{cache:'no-store'});if(response.ok){offlineManifest=await response.json();$('offline-size').textContent=sizeLabel(offlineManifest.bytes)}}catch{}
+      updateSavedUI()
+    }); window.addEventListener('offline', updateSavedUI);
     updateSavedUI();
   }
 
@@ -176,6 +200,6 @@
     navigator.serviceWorker.register(new URL('sw.js', base), {scope: base.pathname, updateViaCache:'none'})
       .then(() => navigator.serviceWorker.ready)
       .then(registration => { workerRegistration = registration; if (isAppHome) refreshSaved().catch(() => updateSavedUI()); })
-      .catch(() => { if (isAppHome) $('offline-status').textContent = 'Este navegador permite leer el libro, pero no ha podido preparar el guardado. Abre la página en Chrome para Android.'; });
-  } else if (isAppHome) $('offline-status').textContent = 'Para instalar y guardar la lectura, abre esta página en Chrome para Android.';
+      .catch(() => { if (isAppHome) $('offline-status').textContent = tr('Este navegador permite leer el libro, pero no ha podido preparar el guardado. Abre la página en Chrome para Android.'); });
+  } else if (isAppHome) $('offline-status').textContent = tr('Para instalar y guardar la lectura, abre esta página en Chrome para Android.');
 })();
