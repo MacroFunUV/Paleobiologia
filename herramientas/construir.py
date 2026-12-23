@@ -24,6 +24,29 @@ def build(html_only=False):
     for ext in ['pdf','epub']:
         p=out/'es'/('paleobiologia-esencial-es-parcial.'+ext)
         if p.exists():shutil.copy2(p,downloads/p.name)
+    # Keep the original Spanish edition accessible alongside the trilingual reader.
+    chapter=out/'es'/'introduccion.html'
+    source=chapter.read_text(encoding='utf8')
+    switch="""<script>
+    (() => {
+      const title=document.querySelector('main h1') || document.querySelector('h1');
+      if(!title)return;
+      const nav=document.createElement('nav');
+      nav.setAttribute('aria-label','Leer en otro idioma');
+      nav.style.cssText='display:flex;gap:1em;margin:1em 0;flex-wrap:wrap';
+      for(const [code,label] of [['CAS','Castellano'],['ENG','English'],['VAL','Valencià']]){
+        const a=document.createElement('a');
+        a.textContent=label;
+        function link(){
+          const p=Array.from(document.querySelectorAll('[data-passage-id]')).find(el=>el.getBoundingClientRect().bottom>80);
+          a.href='../index.html?lang='+code+'#'+(p?.dataset.passageId||'lectura');
+        }
+        link();a.addEventListener('click',link);nav.append(a);
+      }
+      title.after(nav);
+    })();
+    </script>"""
+    chapter.write_text(source.replace('</body>',switch+'</body>'),encoding='utf8')
     from preparar_app import finalize as finalize_app
     finalize_app(out)
     subprocess.run([__import__('sys').executable,str(ROOT/'herramientas/validar.py')],cwd=ROOT,check=True)
