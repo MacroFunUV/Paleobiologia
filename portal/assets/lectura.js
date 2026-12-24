@@ -108,7 +108,36 @@ for(const [i,c] of chapters.entries()){
  for(const [tid,pid,qs] of questions)if(pid===id){
  const box=el(sec,'details');box.id='scope-'+tid;el(box,'summary',tid+' · '+titles.find(x=>x[0]===tid)[2+k]);
  const list=el(box,'ul');qs.forEach(q=>el(list,'li',q[k]));
- link(box,t('Abrir tutor en castellano','Open tutor in Spanish','Obri el tutor en castellà'),'es/introduccion.html#tutor-'+tid)
+ if(titles.some(row=>row[0]===tid)){
+ const launch=el(box,'button',t('Abrir tutor','Open tutor','Obri el tutor'));
+ launch.type='button';
+ launch.onclick=async()=>{
+  launch.disabled=true;
+  box.querySelector('.tutor-status')?.remove();const notice=el(box,'p',t('Conectando…','Connecting…','Connectant…'));
+  notice.className='tutor-status';notice.role='status';
+  try{
+   const cfg=await (await fetch('asistentes/config.json',{cache:'no-store'})).json();
+   if(!cfg.enabled||cfg.endpoint!=="https://desktop-tmccurk.tail0fac6b.ts.net"||!['book_fingerprint','registry_fingerprint'].every(key=>/^[a-f0-9]{64}$/.test(cfg[key])))throw Error();
+   const url=new URL('/piloto-'+codes[k]+'.html',cfg.endpoint);
+   url.search=new URLSearchParams({scope:tid,lang:codes[k],passage:id,book:cfg.book_fingerprint,registry:cfg.registry_fingerprint});
+   const frame=el(box,'iframe');
+   frame.title=titleForTutor();frame.style.width='100%';frame.height='680';frame.referrerPolicy='no-referrer';
+   function titleForTutor(){return titles.find(row=>row[0]===tid)[2+k]}
+   function receive(e){
+    if(e.origin!==url.origin||e.source!==frame.contentWindow||e.data?.type!=='paleo-ready')return;
+    const m=e.data;
+    if(m.scope===tid&&m.lang===codes[k]&&m.passage===id&&m.book_fingerprint===cfg.book_fingerprint&&m.registry_fingerprint===cfg.registry_fingerprint){
+     clearTimeout(timer);removeEventListener('message',receive);notice.remove();launch.remove();frame.hidden=false;frame.focus();
+    }
+   }
+   frame.hidden=true;addEventListener('message',receive);
+   const timer=setTimeout(()=>{removeEventListener('message',receive);frame.remove();fail()},15000);
+   frame.src=url.href;
+  }catch{fail()}
+  function fail(){launch.disabled=false;notice.textContent=t('Tutor no disponible. Comprueba la conexión y vuelve a intentarlo.','Tutor unavailable. Check your connection and try again.','Tutor no disponible. Comprova la connexió i torna-ho a provar.')}
+
+ };
+ }else  link(box,t('Abrir tutor en castellano','Open tutor in Spanish','Obri el tutor en castellà'),'es/introduccion.html#tutor-'+tid)
  }
  }}
 const tutorList=el(section('tutores',pages.tutores),'ol');
