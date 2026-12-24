@@ -18,6 +18,12 @@ const {chapters,questions,titles,glossary,refs,licence,intro}=await res.json();
 const ids=chapters.flatMap(c=>c.sections.map(x=>x[0]));
 if(ids.length!==364)throw Error('Incomplete book');
 document.documentElement.lang=lang[k];
+// El lector ya monta los tutores temáticos en cada pasaje.
+const companion=document.createElement('script');
+companion.dataset.readerLang=codes[k];
+companion.src='asistentes/integracion.js?v=258';
+document.head.append(companion);
+
 const title=t('Paleobiología Esencial','Essential Palaeobiology','Paleobiologia essencial');
 document.title=title+' · Humberto G. Ferrón';
 const root=document.createElement('div');root.id='paleo';
