@@ -33,8 +33,9 @@ if(games){
  el('.eyebrow','Juegos de mesa · Acceso restringido','Board games · Restricted access','Jocs de taula · Accés restringit');
  el('.page-title p:last-child','El libro incluye cuatro juegos de mesa: PaleoReto, Pulso Fósil, La Ruta del Tiempo Profundo y ¿Qué llevo en el cráneo?','The book includes four board games. Their Spanish titles are PaleoReto, Pulso Fósil, La Ruta del Tiempo Profundo and ¿Qué llevo en el cráneo?','El llibre inclou quatre jocs de taula amb els títols en castellà PaleoReto, Pulso Fósil, La Ruta del Tiempo Profundo i ¿Qué llevo en el cráneo?');
  el('#entrada','Acceso de aula','Classroom access','Accés a l’aula');
- el('#entrada + p','Usa la misma clave de aula que para los tutores del libro. Los juegos y sus materiales están en castellano y requieren conexión a Internet.','Use the same course key as for the book tutors. The games and their materials are in Spanish and require internet access.','Utilitza la mateixa clau d’aula que per als tutors del llibre. Els jocs i els materials estan en castellà i necessiten connexió a Internet.');
- el('a.button','Entrar con la clave de aula ↗','Enter with the course key ↗','Entra amb la clau d’aula ↗');
+ el('#entrada + p','Usa la misma clave de aula que para los tutores del libro. Puedes jugar y consultar los materiales en castellano, valenciano e inglés. Necesitas conexión a Internet.','Use the same course key as for the book tutors. The games and materials are available in Spanish, Valencian and English. You need an internet connection.','Utilitza la mateixa clau d’aula que per als tutors del llibre. Pots jugar i consultar els materials en castellà, valencià i anglés. Necessites connexió a Internet.');
+ const access=el('a.button','Entrar con la clave de aula ↗','Enter with the course key ↗','Entra amb la clau d’aula ↗');
+ point(access,access.href);
  point(el('section a[href$="recursos.html"]','Volver a Aplicaciones y prácticas','Back to activities and practicals','Torna a Aplicacions i pràctiques'),'index.html#practicas');
  const guide=document.createElement('section');
  guide.className='section';
