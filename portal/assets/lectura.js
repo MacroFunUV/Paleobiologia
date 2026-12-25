@@ -205,13 +205,36 @@ el(mobile,'p',t('Instala la app o guarda la lectura en los tres idiomas para con
 link(mobile,t('Abrir la app','Open the app','Obri l’aplicació'),'app/?lang='+codes[k]);
 const contact=section('contacto',pages.contacto);
 const mail='humberto.ferron@uv.es';link(contact,mail,'mailto:'+mail);
-el(contact,'p',t('Prepara el mensaje y envíalo desde tu aplicación de correo. Si no se abre, copia el texto y pégalo en tu correo web.','Send the draft from your email app. If it does not open, copy the text into your webmail.','Envia l’esborrany des de l’aplicació de correu. Si no s’obri, copia el text i apega’l al correu web.'));
+el(contact,'p',t('Tu nombre, correo y mensaje se enviarán a Humberto Ferrón para responder a tu consulta. Evita incluir datos sensibles.','Your name, email and message will be sent to Humberto Ferrón so he can reply. Please leave out sensitive information.','El nom, el correu i el missatge s’enviaran a Humberto Ferrón perquè puga respondre a la consulta. Evita incloure dades sensibles.'));
 const form=el(contact,'form');
 function field(label,tag='input'){const a=el(el(form,'label',label),tag);a.required=true;return a}
 const name=field(t('Nombre','Name','Nom')),sender=field(t('Correo electrónico','Email','Correu electrònic'));sender.type='email';
-const topic=field(t('Asunto','Subject','Assumpte')),msg=field(t('Mensaje','Message','Missatge'),'textarea');msg.rows=5;
-el(form,'button',t('Abrir en mi correo','Open in my email app','Obri en el meu correu'));
-form.onsubmit=e=>{e.preventDefault();location.href='mailto:'+mail+'?subject='+encodeURIComponent(topic.value)+'&body='+encodeURIComponent(msg.value+'\n\n'+name.value+'\n'+sender.value)};
+const topic=field(t('Asunto','Subject','Assumpte')),msg=field(t('Mensaje','Message','Missatge'),'textarea');msg.rows=6;
+name.autocomplete='name';sender.autocomplete='email';
+const inputs=[name,sender,topic,msg];
+inputs.forEach((v,i)=>{v.maxLength=[100,254,160,4000][i];v.oninput=()=>v.setCustomValidity('')});
+const trap=el(form,'input');trap.name='website';trap.hidden=true;trap.autocomplete='off';trap.tabIndex=-1;
+const send=el(form,'button',t('Enviar mensaje','Send message','Envia el missatge'));send.type='submit';
+const status=el(form,'p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+const draft=el(form,'button',t('Abrir en mi correo','Open in my email app','Obri en el meu correu'));draft.type='button';
+draft.onclick=()=>{location.href='mailto:'+mail+'?subject='+encodeURIComponent(topic.value)+'&body='+encodeURIComponent(msg.value+'\n\n'+name.value+'\n'+sender.value)};
+form.onsubmit=async e=>{
+ e.preventDefault();if(send.disabled)return;
+ for(const v of inputs)if(!v.value.trim()){v.setCustomValidity(t('Completa este campo.','Please fill in this field.','Ompli este camp.'));v.reportValidity();return}
+ const body=JSON.stringify({name:name.value,email:sender.value,subject:topic.value,message:msg.value,website:trap.value});
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);
+ send.disabled=true;inputs.forEach(v=>v.readOnly=true);
+ status.textContent=t('Enviando…','Sending…','Enviant…');
+ try{
+  const result=await fetch('https://desktop-tmccurk.tail0fac6b.ts.net/api/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'});
+  if(result.status===202){form.reset();feedback.replaceChildren();status.textContent=t('El servidor de correo ha aceptado tu mensaje. Gracias.','The mail server has accepted your message. Thank you.','El servidor de correu ha acceptat el missatge. Gràcies.')}
+  else if(result.status===429)status.textContent=t('Se ha alcanzado el límite de envíos o el mensaje está repetido. Espera unos minutos.','Too many requests or a duplicate message. Please wait a few minutes.','S’ha arribat al límit d’enviaments o el missatge està repetit. Espera uns minuts.');
+  else if([400,413].includes(result.status))status.textContent=t('Revisa el correo y los campos del formulario.','Check your email address and the form fields.','Revisa el correu i els camps del formulari.');
+  else throw Error();
+ }catch{status.textContent=t('No se pudo confirmar el envío. El texto sigue aquí. Puedes copiarlo o abrir tu correo.','We could not confirm submission. Your text is still here. Copy it or open your email app.','No s’ha pogut confirmar l’enviament. El text continua ací. Pots copiar-lo o obrir el correu.')}
+ finally{clearTimeout(timer);send.disabled=false;inputs.forEach(v=>v.readOnly=false)}
+};
+
 const copy=el(form,'button',t('Copiar mensaje','Copy message','Copia el missatge'));copy.type='button';
 const feedback=el(form,'p');feedback.setAttribute('role','status');
 copy.onclick=async()=>{const text=[topic.value,msg.value,name.value,sender.value].join('\n\n');try{await navigator.clipboard.writeText(text);feedback.textContent=t('Mensaje copiado.','Message copied.','Missatge copiat.')}catch{feedback.replaceChildren();const a=el(feedback,'textarea');a.value=text;a.select()}};
