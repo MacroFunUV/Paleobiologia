@@ -170,7 +170,7 @@ for(const [url,...labels] of [
 el(lab,'h3',t('Vídeos y tutoriales','Videos and tutorials','Vídeos i tutorials'));
 link(lab,t('Introducción a Paleobiology Database','Introduction to the Paleobiology Database','Introducció a Paleobiology Database'),'https://bookdown.org/humgrafe/Paleobiologia/videos/Curso%20PBDB.mp4');
 el(lab,'h3',t('Juegos y repaso','Games and revision','Jocs i repàs')).id='repaso';
-link(lab,t('Acceder con la clave de aula','Enter with the class password','Entra amb la clau de l’aula'),'juegos/');
+link(lab,t('Acceder con la clave de aula','Enter with the class password','Entra amb la clau de l’aula'),'juegos/?lang='+codes[k]);
 const down=section('descargas',pages.descargas);
 const panel=label=>{const box=el(down,'article',null,'download');el(box,'h3',label);return box};
 const editions=panel(t('El libro','The book','El llibre'));
@@ -225,7 +225,7 @@ for(const [key,r] of Object.entries(refs).sort((a,b)=>(a[1].author+a[1].year).lo
  if(r.doi||r.url)link(p,r.doi||t('Fuente','Source','Font'),r.doi?'https://doi.org/'+r.doi:r.url)
 }
 const lic=section('licencia',pages.licencia);licence.forEach(row=>inline(el(lic,'p'),row[k]));
-link(lic,t('Créditos de las ilustraciones','Image credits','Crèdits de les il·lustracions'),'creditos.html');
+link(lic,t('Créditos de las ilustraciones','Image credits','Crèdits de les il·lustracions'),'creditos.html?lang='+codes[k]);
 document.body.replaceChildren(root);
 if(!navigator.onLine)dispatchEvent(new Event('offline'));
 const screens=[...main.children].filter(x=>x.tagName==='SECTION');

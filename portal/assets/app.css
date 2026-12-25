@@ -8,3 +8,13 @@
 .app-bottom-nav a{min-width:0;overflow-wrap:anywhere}
 .app-web-link{white-space:normal;text-align:right}
 @media(max-width:480px){.app-header{flex-wrap:wrap}.app-bottom-nav a{font-size:12px}}
+
+.mobile-app .app-footer{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+@media(max-width:650px){
+ .mobile-app .app-footer{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+ .mobile-app #paleo-mascota{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mobile-app #paleo-panel{bottom:calc(143px + env(safe-area-inset-bottom));max-height:calc(100dvh - 156px - env(safe-area-inset-bottom))}
+}
+@media(max-width:650px) and (max-height:600px){
+ .mobile-app #paleo-panel{inset:6px;max-height:none;width:auto;height:auto;max-width:none}
+}
