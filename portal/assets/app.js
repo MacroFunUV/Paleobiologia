@@ -40,6 +40,70 @@
       const url=new URL(a.href);url.searchParams.set('lang',codes[i]);a.href=url.href;
     }
   }
+  if(isAppHome && typeof HTMLDialogElement!=='undefined'){
+    const t=pick,el=(parent,tag,text)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;parent.append(a);return a};
+    const contact=el(document.body,'dialog');
+    contact.id='contacto';contact.setAttribute('aria-labelledby','titulo-contacto');
+    el(document.head,'style',`
+    #contacto{color:#243e37;background:#fcfbf7;border:1px solid #d6dfd0;border-radius:16px;padding:0 18px 18px;width:min(520px,94vw);max-height:88vh;max-height:88dvh;box-sizing:border-box;font:15px/1.45 system-ui;overscroll-behavior:contain}
+    #contacto::backdrop{background:#102e28a8}
+    #contacto>div{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fcfbf7;padding:8px 0;border-bottom:1px solid #d6dfd0}
+    #contacto h2{margin:0;font:26px Georgia}
+    #contacto label{display:block;font-weight:600;margin:10px 0}
+    #contacto input:not([hidden]),#contacto textarea{display:block;width:100%;padding:9px;box-sizing:border-box;margin-top:3px;border:1px solid #829c92;border-radius:6px;color:#243e37;background:white;font:16px/1.35 system-ui}
+    #contacto button{background:transparent;color:#22594e;min-height:44px;border:0;text-decoration:underline;font:15px system-ui;cursor:pointer;padding:7px}
+    #contacto button[type=submit]{width:100%;background:#285d55;color:white;text-decoration:none;border-radius:6px;font-weight:600}
+    #contacto button:disabled{opacity:.6}
+    #contacto p:empty{display:none}
+    #contacto p[role=status]{overflow-wrap:anywhere;font-weight:bold}
+    #contacto :focus-visible{outline:3px solid #b5802d;outline-offset:2px}
+    `);
+    const bar=el(contact,'div');
+    el(bar,'h2',t('Contacto','Contact','Contacte')).id='titulo-contacto';
+    const close=el(bar,'button',t('Cerrar','Close','Tanca'));close.type='button';close.onclick=()=>contact.close();
+    const open=()=>{if(!contact.open){contact.showModal();contact.scrollTop=0}};
+    const trigger=el(document.querySelector('.app-install-row')||document.querySelector('.app-welcome'),'button',t('Enviar consulta','Send an enquiry','Envia una consulta'));
+    trigger.type='button';trigger.className='app-button';trigger.onclick=open;
+    for(const a of document.querySelectorAll('.app-footer a'))if(new URL(a.href).hash==='#contacto'){
+      a.href='#contacto';a.onclick=e=>{e.preventDefault();open()};
+    }
+    const mail='humberto.ferron@uv.es';
+el(contact,'p',t('Tu nombre, correo y mensaje se enviarán a Humberto Ferrón para responder a tu consulta. Evita incluir datos sensibles.','Your name, email and message will be sent to Humberto Ferrón so he can reply. Please leave out sensitive information.','El nom, el correu i el missatge s’enviaran a Humberto Ferrón perquè puga respondre a la consulta. Evita incloure dades sensibles.'));
+const form=el(contact,'form');
+function field(label,tag='input'){const a=el(el(form,'label',label),tag);a.required=true;return a}
+const name=field(t('Nombre','Name','Nom')),sender=field(t('Correo electrónico','Email','Correu electrònic'));sender.type='email';
+const topic=field(t('Asunto','Subject','Assumpte')),msg=field(t('Mensaje','Message','Missatge'),'textarea');msg.rows=6;
+name.autocomplete='name';sender.autocomplete='email';
+const inputs=[name,sender,topic,msg];
+inputs.forEach((v,i)=>{v.maxLength=[100,254,160,4000][i];v.oninput=()=>v.setCustomValidity('')});
+const trap=el(form,'input');trap.name='website';trap.hidden=true;trap.autocomplete='off';trap.tabIndex=-1;
+const send=el(form,'button',t('Enviar mensaje','Send message','Envia el missatge'));send.type='submit';
+const status=el(form,'p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+const draft=el(form,'button',t('Abrir en mi correo','Open in my email app','Obri en el meu correu'));draft.type='button';
+draft.onclick=()=>{location.href='mailto:'+mail+'?subject='+encodeURIComponent(topic.value)+'&body='+encodeURIComponent(msg.value+'\n\n'+name.value+'\n'+sender.value)};
+form.onsubmit=async e=>{
+ e.preventDefault();if(send.disabled)return;
+ for(const v of inputs)if(!v.value.trim()){v.setCustomValidity(t('Completa este campo.','Please fill in this field.','Ompli este camp.'));v.reportValidity();return}
+ const body=JSON.stringify({name:name.value,email:sender.value,subject:topic.value,message:msg.value,website:trap.value});
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);
+ send.disabled=true;inputs.forEach(v=>v.readOnly=true);
+ status.textContent=t('Enviando…','Sending…','Enviant…');
+ try{
+  const result=await fetch('https://desktop-tmccurk.tail0fac6b.ts.net/api/contacto',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'});
+  if(result.status===202){form.reset();feedback.replaceChildren();status.textContent=t('El servidor de correo ha aceptado tu mensaje. Gracias.','The mail server has accepted your message. Thank you.','El servidor de correu ha acceptat el missatge. Gràcies.')}
+  else if(result.status===429)status.textContent=t('Se ha alcanzado el límite de envíos o el mensaje está repetido. Espera unos minutos.','Too many requests or a duplicate message. Please wait a few minutes.','S’ha arribat al límit d’enviaments o el missatge està repetit. Espera uns minuts.');
+  else if([400,413].includes(result.status))status.textContent=t('Revisa el correo y los campos del formulario.','Check your email address and the form fields.','Revisa el correu i els camps del formulari.');
+  else throw Error();
+ }catch{status.textContent=t('No se pudo confirmar el envío. El texto sigue aquí. Puedes copiarlo o abrir tu correo.','We could not confirm submission. Your text is still here. Copy it or open your email app.','No s’ha pogut confirmar l’enviament. El text continua ací. Pots copiar-lo o obrir el correu.')}
+ finally{clearTimeout(timer);send.disabled=false;inputs.forEach(v=>v.readOnly=false)}
+};
+
+const copy=el(form,'button',t('Copiar mensaje','Copy message','Copia el missatge'));copy.type='button';
+const feedback=el(form,'p');feedback.setAttribute('role','status');
+copy.onclick=async()=>{const text=[topic.value,msg.value,name.value,sender.value].join('\n\n');try{await navigator.clipboard.writeText(text);feedback.textContent=t('Mensaje copiado.','Message copied.','Missatge copiat.')}catch{feedback.replaceChildren();const a=el(feedback,'textarea');a.value=text;a.select()}};
+
+    if(location.hash==='#contacto')open();
+  }
   let installPrompt = null;
   let installed = matchMedia('(display-mode: standalone)').matches;
   let workerRegistration;
