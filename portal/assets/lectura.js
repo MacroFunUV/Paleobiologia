@@ -14,7 +14,7 @@ const t=(...v)=>v[k], el=(parent,tag,value,cls)=>{
 };
 const res=await fetch('assets/libro-trilingue.json');
 if(!res.ok)throw Error('Book '+res.status);
-const {chapters,questions,titles,glossary,refs,licence,intro}=await res.json();
+const {chapters,questions,titles,refs,licence,intro}=await res.json();
 const ids=chapters.flatMap(c=>c.sections.map(x=>x[0]));
 if(ids.length!==364)throw Error('Incomplete book');
 document.documentElement.lang=lang[k];
@@ -41,7 +41,7 @@ function option(id,name){el(menu,'option',name).value=id}
 option('inicio',t('Inicio','Home','Inici'));
 option('lectura',t('Introducción','Introduction','Introducció'));
 chapters.forEach((c,i)=>option(c.sections[0][0],(i+1)+' · '+c.title[k]));
-const pages={glosario:t('Glosario','Glossary','Glossari'),tutores:t('Tutores','Tutors','Tutors'),practicas:t('Aplicaciones y prácticas','Activities and practicals','Aplicacions i pràctiques'),descargas:t('Descargas','Downloads','Descàrregues'),referencias:t('Bibliografía','References','Bibliografia'),licencia:t('Licencia','Licence','Llicència'),contacto:t('Contacto','Contact','Contacte')};
+const pages={tutores:t('Tutores','Tutors','Tutors'),practicas:t('Aplicaciones y prácticas','Activities and practicals','Aplicacions i pràctiques'),descargas:t('Descargas','Downloads','Descàrregues'),referencias:t('Bibliografía','References','Bibliografia'),licencia:t('Licencia','Licence','Llicència'),contacto:t('Contacto','Contact','Contacte')};
 for(const [id,name] of Object.entries(pages))option(id,name);
 menu.onchange=()=>{if(location.hash==='#'+menu.value)go(menu.value);else location.hash=menu.value;menu.selectedIndex=0};
 link(bar,'App','app/?lang='+codes[k]);
@@ -55,7 +55,7 @@ el(home,'h1',title);
 el(home,'p',t('El registro fósil, sus preguntas y las herramientas que nos permiten reconstruir la evolución de la vida en la Tierra.','What can fossils tell us about the history of life on Earth? Explore the questions and the tools we use to answer them.','El registre fòssil, les preguntes que ens planteja i les eines que ens permeten reconstruir l’evolució de la vida a la Terra.'));
 const links=el(home,'div',null,'choices');
 link(links,t('Comenzar la lectura','Start reading','Comença la lectura'),'#lectura');
-for(const id of ['practicas','descargas','glosario','tutores','contacto'])link(links,pages[id],'#'+id);
+for(const id of ['practicas','descargas','tutores','contacto'])link(links,pages[id],'#'+id);
 link(links,t('App móvil','Mobile app','Aplicació mòbil'),'app/?lang='+codes[k]);
 const search=el(home,'input');search.type='search';search.placeholder=t('Buscar en el libro','Search the book','Busca en el llibre');search.setAttribute('aria-label',search.placeholder);
 const results=el(home,'div',null,'matches');results.setAttribute('aria-live','polite');
@@ -148,12 +148,6 @@ for(const [i,c] of chapters.entries()){
  }}
 const tutorList=el(section('tutores',pages.tutores),'ol');
 titles.forEach(r=>link(el(tutorList,'li'),r[k+2],'#scope-'+r[0]));
-const gl=section('glosario',pages.glosario),gt=el(el(gl,'div',null,'scroll'),'table');
-el(gl,'p',t('Consulta cómo se dice un término científico en los tres idiomas.','Look up a scientific term in any of the three languages.','Consulta com es diu un terme científic en les tres llengües.'));
-const term=el(gl,'input');term.type='search';term.placeholder=t('Buscar término','Find a term','Busca un terme');term.setAttribute('aria-label',term.placeholder);gl.append(gt.parentNode);
-term.oninput=()=>{for(const r of Array.from(gt.rows).slice(1))r.hidden=![...r.cells].some(c=>norm(c.textContent).includes(norm(term.value.trim())))};
-for(const [i,row] of [['Castellano','English','Valencià'],...glossary.sort((a,b)=>a[k].localeCompare(b[k]))].entries()){
- const tr=el(gt,'tr');row.forEach(s=>el(tr,i?'td':'th',s))}
 const lab=section('practicas',pages.practicas);
 el(lab,'h3',t('Prácticas y simulaciones','Practicals and simulations','Pràctiques i simulacions'));
 const cards=el(lab,'div',null,'choices');

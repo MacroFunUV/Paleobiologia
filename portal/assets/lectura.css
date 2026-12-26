@@ -10,7 +10,6 @@
 #paleo .download a,#paleo .download button,#paleo #contacto button{display:inline-block;background:#285d55;color:white;font:600 .94rem system-ui;padding:.75em 1em;text-decoration:none;border-radius:6px;margin:.25em 0}
 #paleo #contacto button+button{background:white;color:#285d55;margin-left:.4em}
 #paleo .download details{margin-bottom:0}
-#paleo #glosario table{width:100%}
 #paleo .download a:hover,#paleo .download button:hover{background:#18413b}
 #paleo nav a{white-space:nowrap}
 #paleo figure img{background:#f4f1e9;aspect-ratio:4/3;width:100%;object-fit:contain}

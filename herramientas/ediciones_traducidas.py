@@ -57,8 +57,6 @@ def translations(site, downloads, quarto):
                         if after==pid:
                             body.append('**'+local('Study questions','Preguntes de repàs')+' · '+tid+'**')
                             body.append('\n'.join('- '+q[k] for q in questions))
-            body.append('# '+local('Glossary','Glossari'))
-            body.append('| Castellano | English | Valencià |\n|---|---|---|\n'+'\n'.join('| '+' | '.join(row)+' |' for row in sorted(book['glossary'],key=lambda x:x[k])))
             body.append('# '+local('References','Bibliografia'))
             for r in sorted(book['refs'].values(),key=lambda x:(x['author'],str(x.get('year','')))):
                 entry=r['author'].replace(' and ',local(' and ',' i '))+' ('+str(r.get('year','–'))+'). '+r['title']
