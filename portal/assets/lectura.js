@@ -153,7 +153,17 @@ el(lab,'h3',t('Prácticas y simulaciones','Practicals and simulations','Pràctiq
 const cards=el(lab,'div',null,'choices');
 link(cards,t('Deriva genética','Genetic drift','Deriva genètica'),resource('deriva'));
 link(cards,t('Rarefacción en R','Rarefaction in R','Rarefacció en R'),resource('rarefaccion'));
-link(cards,t('Código y datos','Code and data','Codi i dades'),'recursos.html');
+const filesPanel=el(lab,'details');
+filesPanel.id='datos-practicas';
+el(filesPanel,'summary',t('Código y datos','Code and data','Codi i dades'));
+const filesList=el(filesPanel,'ul');
+for(const [path,...names] of [
+ ['codigo/deriva-wright-fisher.R','Deriva genética (R)','Genetic drift (R)','Deriva genètica (R)'],
+ ['codigo/ejemplos-muestreo.R','Ejemplos de muestreo (R)','Sampling examples (R)','Exemples de mostreig (R)'],
+ ['datos/chapter01/genus-europe-200-0.csv','Géneros de Europa, 200–0 Ma (CSV)','European genera, 200–0 Ma (CSV)','Gèneres d’Europa, 200–0 Ma (CSV)'],
+ ['datos/chapter01/genus-europe-750-550.csv','Géneros de Europa, 750–550 Ma (CSV)','European genera, 750–550 Ma (CSV)','Gèneres d’Europa, 750–550 Ma (CSV)'],
+ ['datos/chapter02/logistic-model.xlsx','Modelo logístico (XLSX)','Logistic model (XLSX)','Model logístic (XLSX)']
+]) { const item=link(el(filesList,'li'),names[k],'materiales/'+path);item.download='';item.style.display='block';item.style.padding='0.5rem 0' }
 el(lab,'h3',t('Modelos interactivos','Interactive models','Models interactius'));
 const models=el(lab,'ul');
 for(const [url,...labels] of [
