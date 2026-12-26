@@ -175,12 +175,11 @@ for(const [i,name] of ['Castellano','English','Valencià'].entries()){
  a.download='';a.setAttribute('aria-label',name+' · '+ext.toUpperCase())
  }}
 const library=panel(t('Paleobiblioteca','Palaeolibrary','Paleobiblioteca'));
-const courseLibrary='https://desktop-tmccurk.tail0fac6b.ts.net/fuentes?lang='+codes[k], courseWorks=new Set(["agnesi2007-gigantes","allmon2020-a2ea76","alvarez2007-aljahiz","bak1991-3226ec","benton2010-hateg","brenchley1997-89f10f","buffetaut1991-desfossiles","chapman2017-laozhuang","dietrich2003-f123a0","faria2017-8bcaa6","fitzjames2022-epigenetic","foote2007-54bbf9","gould1979-1254eb","grehan2018-f3d1bf","hunt2025-punctuated","kohler2021-falconeri","kutschera2004-cd3ecb","kutschera2007-6b6db0","laland2014-bcad6b","levit-olsson2006-orthogenesis","liu2016-zhuangzi","loison2018-830bad","malik2019-oldtexts","martin2014-35587f","navazoruiz2024-pradovargas","nova2023-ciclope","olson1981-48d6b8","osborn1933-e21682","rudwick1985-meaning","rudwick2018-be026b","sander2002-81ab5d","scarborough2022-elefantes","sepkoski1997-060b9b","sequeiros2002-6e2a13","shen2014-evolutionism","sole1999-733cf8","sourtovar2004-mitos","stanley1975theory","tamborini2020-40ade6","uller2018-developmental-bias","walton2001-lyngurium","watts2019-a216f0","weishampel2023-1cce0d","holland2025-stratigraphic","kidwell-holland2002-quality","raja2021-preprint-bias","chao2012coverage"]);
-const askWork=(p,key='')=>{const a=link(p,t('Pregunta a la fuente','Ask this source','Pregunta a la font'),courseLibrary+(key?'&obra='+encodeURIComponent(key):''));a.style.cssText='display:inline-block;padding:.55rem .35rem;line-height:1.55;min-height:44px;font:600 16px/1.65 system-ui';return a};
-el(library,'p',t('Escoge una obra y consulta las páginas citadas con la clave de aula.','Choose a work and check the cited pages with your course key.','Tria una obra i consulta les pàgines citades amb la clau d’aula.'));
-askWork(library);
+el(library,'p',t('Acceso personal con la clave de biblioteca.','Personal access with your library password.','Accés personal amb la clau de biblioteca.'));
+const remoteLibrary=link(library,t('Abrir Paleobiblioteca','Open the library','Obri la Paleobiblioteca'),'https://desktop-tmccurk.tail0fac6b.ts.net/biblioteca/'+codes[k]+'/');
+remoteLibrary.rel='noreferrer';remoteLibrary.style.cssText='display:inline-block;padding:.65rem 0;font:600 16px/1.6 system-ui';
 const personal=el(library,'details');
-el(personal,'summary',t('Acceso personal del docente','Teacher access','Accés personal del docent'));
+el(personal,'summary',t('Acceso local en el despacho','Local access in the office','Accés local al despatx'));
 el(personal,'p',t('Acceso personal desde el ordenador de la oficina. Introduce la clave personal en la biblioteca.','Private access from the office computer. Enter your personal password in the library.','Accés personal des de l’ordinador del despatx. Introdueix la clau personal a la biblioteca.'));
 const unlock=el(personal,'button',t('Abrir Paleobiblioteca','Open the library','Obri la Paleobiblioteca'));
 const setup=el(personal,'details');
@@ -239,14 +238,12 @@ const copy=el(form,'button',t('Copiar mensaje','Copy message','Copia el missatge
 const feedback=el(form,'p');feedback.setAttribute('role','status');
 copy.onclick=async()=>{const text=[topic.value,msg.value,name.value,sender.value].join('\n\n');try{await navigator.clipboard.writeText(text);feedback.textContent=t('Mensaje copiado.','Message copied.','Missatge copiat.')}catch{feedback.replaceChildren();const a=el(feedback,'textarea');a.value=text;a.select()}};
 const bib=section('referencias',pages.referencias);
-askWork(el(bib,'p'));
 for(const [key,r] of Object.entries(refs).sort((a,b)=>(a[1].author+a[1].year).localeCompare(b[1].author+b[1].year))){
  const p=el(bib,'p');p.id='ref-'+key;
  el(p,'strong',r.author.replaceAll(' and ',t(' y ',' and ',' i '))+(r.year?' ('+r.year+')':'')+'. ');
  el(p,r.type==='book'?'em':'span',r.title);p.append(' ');
  el(p,'em',[r.booktitle||r.journal,r.series].filter(Boolean).join(', '));
  p.append([r.volume+(r.number?' ('+r.number+')':''),r.pages||r.eid,r.publisher].filter(x=>x&&!x.startsWith('undefined')).map(x=>', '+x).join('')+' ');
- if(courseWorks.has(key)){p.append(' ');askWork(p,key);p.append(' · ')}
  if(r.doi||r.url)link(p,r.doi||t('Fuente','Source','Font'),r.doi?'https://doi.org/'+r.doi:r.url)
 }
 const lic=section('licencia',pages.licencia);licence.forEach(row=>inline(el(lic,'p'),row[k]));

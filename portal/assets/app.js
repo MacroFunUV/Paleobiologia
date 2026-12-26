@@ -26,8 +26,6 @@
       if(a.closest('.app-languages')&&url.searchParams.get('lang')===codes[i])a.setAttribute('aria-current','page')
     }
   }
-  const readingsUrl='https://desktop-tmccurk.tail0fac6b.ts.net/fuentes?lang=';
-  const askLabel=pick('Pregunta a la fuente','Ask this source','Pregunta a la font');
   const libraryName=pick('Paleobiblioteca','Palaeolibrary','Paleobiblioteca');
   if(isAppHome){
     const card=document.createElement('section'), heading=document.createElement('h2'), icon=document.createElement('img'), info=document.createElement('p'), button=document.createElement('a');
@@ -35,30 +33,30 @@
     heading.style.cssText='display:flex;align-items:center;gap:12px';
     icon.src=new URL('asistentes/ammonite.svg',base);icon.width=44;icon.height=44;icon.alt='';
     heading.append(icon,libraryName);
-    info.textContent=pick('Elige un artículo o libro y pregunta por sus métodos, resultados o conclusiones. Accede con la clave de aula.','Choose an article or book and ask about its methods, results or conclusions. Use your course key.','Tria un article o llibre i pregunta pels mètodes, resultats o conclusions. Entra amb la clau d’aula.');
-    button.href=readingsUrl+codes[i];button.textContent=askLabel;button.className='app-button';
+    info.textContent=pick('Acceso personal con la clave de biblioteca.','Personal access with your library password.','Accés personal amb la clau de biblioteca.');
+    button.href='https://desktop-tmccurk.tail0fac6b.ts.net/biblioteca/'+codes[i]+'/';
+    button.textContent=pick('Abrir Paleobiblioteca','Open the library','Obri la Paleobiblioteca');button.className='app-button';button.rel='noreferrer';
     card.append(heading,info,button);
     document.querySelector('.app-offline-card')?.before(card);
   }
-  document.addEventListener('click',event=>{
+  document.addEventListener('click',async event=>{
     const a=event.target.closest('a');
-    if(!a||!a.href.startsWith(readingsUrl)||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||typeof HTMLDialogElement==='undefined')return;
+    if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!a.href.startsWith('https://desktop-tmccurk.tail0fac6b.ts.net/biblioteca/'))return;
     event.preventDefault();
-    const modal=document.createElement('dialog'), bar=document.createElement('div'), icon=document.createElement('img'), name=document.createElement('strong'), back=document.createElement('button'), frame=document.createElement('iframe');
-    modal.id='paleo-source';modal.setAttribute('aria-label',askLabel);
-    modal.style.cssText='padding:0;border:0;border-radius:12px;background:#faf9f5;color:#243e37;width:min(100%,48rem);height:96vh;height:96dvh;max-height:100%;max-width:100%;margin:auto;overflow:hidden;box-shadow:0 12px 70px #122f2966;display:flex;flex-direction:column';
-    bar.style.cssText='display:flex;align-items:center;gap:9px;flex:none;padding:8px 12px;background:#285d55;color:white;font:18px/1.2 Georgia,serif';
-    icon.src=new URL('asistentes/ammonite.svg',base);icon.width=36;icon.height=36;icon.alt='';
-    name.style.cssText='flex:1;min-width:0;font:inherit;overflow-wrap:anywhere;color:white';
-    name.textContent=pick('Paleobiología','Palaeobiology','Paleobiologia');
-    back.type='button';back.textContent='‹ '+pick('Volver','Back','Torna');
-    back.style.cssText='min-height:44px;font:16px system-ui;color:white;background:transparent;border:1px solid #ffffff85;border-radius:7px;padding:6px 12px;cursor:pointer';
-    frame.title=askLabel;frame.style.cssText='display:block;width:100%;flex:1;min-height:0;border:none;margin:0';frame.referrerPolicy='no-referrer';
-    const old=document.documentElement.style.overflow;
-    modal.onclose=()=>{modal.remove();document.documentElement.style.overflow=old;a.focus({preventScroll:true})};
-    back.onclick=()=>modal.close();
-    bar.append(icon,name,back);modal.append(bar,frame);document.body.append(modal);
-    modal.showModal();document.documentElement.style.overflow='hidden';frame.src=a.href;
+    if(a.getAttribute('aria-busy')==='true')return;
+    a.setAttribute('aria-busy','true');
+    const status=document.createElement('p');status.setAttribute('role','status');
+    if(a.nextElementSibling?.classList.contains('library-status'))a.nextElementSibling.remove();
+    status.className='library-status';a.after(status);
+    status.textContent=pick('Conectando…','Connecting…','Connectant…');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+    try{
+      const response=await fetch(new URL('../estado',a.href),{credentials:'omit',cache:'no-store',signal:controller.signal,referrerPolicy:'no-referrer'});
+      if(response.status!==204)throw Error();
+      status.remove();location.assign(a.href);
+    }catch{
+      status.textContent=pick('El acceso personal remoto no está disponible en este momento.','Remote personal access is currently unavailable.','L’accés personal remot no està disponible en este moment.');
+    }finally{clearTimeout(timer);a.removeAttribute('aria-busy')}
   });
   if(isAppHome){
     const mount=()=>{
