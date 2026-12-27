@@ -42,7 +42,6 @@ def render(root, downloads, quarto, code, name, lang, body, extra=''):
             depth = 3 if code=='es' else 2
             header += '''~~~{=typst}
 #set document(title: "TITLE", author: "Humberto G. Ferrón")
-#set page(numbering: none)
 #let ocean = rgb("#174a43")
 #let ochre = rgb("#b08542")
 #v(16mm)
@@ -59,7 +58,6 @@ def render(root, downloads, quarto, code, name, lang, body, extra=''):
 #line(length: 100%, stroke: 0.8pt + ocean)
 #text(size: 11pt, fill: ocean)[MacroFunUV]
 #pagebreak()
-#set page(numbering: "1")
 #show heading: set text(fill: ocean)
 #outline(depth: DEPTH, indent: auto)
 #pagebreak(weak: true)
